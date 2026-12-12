@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101326">
+  <title>BHEY TAP ARENA — Tap Challenge</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- TEMPEL 1 BARIS SCRIPT MONETAG (data-zone="12468392" data-sdk="show_12468392") DI BAWAH INI -->
+   <script src='//libtl.com/sdk.js' data-zone='12468392' data-sdk='show_12468392'></script>
+
+  <style>
+    .tap-button, .split-btn, .mode-card, .diff-pill {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stats-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .stat-card small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .8px; }
+    .stat-card strong { font: 700 20px 'Space Grotesk'; color: var(--cyan); }
+    .booster-panel {
+      background: linear-gradient(120deg, #2b2358, #192444);
+      border: 1px solid #6b56c4; border-radius: 16px; padding: 14px 16px; margin-top: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .booster-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #101326;
+      border: 0; border-radius: 10px; padding: 9px 13px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn-boost-toggle {
+      background: #242c4c; color: #cbd5ff; border: 1px solid #4d5a8a;
+      border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-boost-toggle.on {
+      background: #174c45; color: #6ef3bf; border-color: #4ee0a0;
+    }
+    .diff-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .diff-pill {
+      flex: 1; min-width: 90px; padding: 9px 10px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+      font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
+    }
+    .diff-pill.active {
+      background: linear-gradient(135deg, #44337d, #262a50);
+      border-color: var(--cyan); color: #fff;
+    }
+    .tap-button.boosted {
+      border-color: #fbbf24;
+      background: radial-gradient(circle at 35% 25%, #fde047, #d97706 75%);
+      box-shadow: 0 0 0 12px #fbbf2425, 0 20px 55px #f59e0b55;
+      color: #101326;
+    }
+    .split-arena {
+      display: none; grid-template-columns: 1fr; gap: 14px; margin-top: 22px;
+    }
+    .split-arena.active { display: grid; }
+    .split-btn {
+      height: 120px; border-radius: 20px; border: 3px solid var(--purple);
+      background: linear-gradient(135deg, #4f3da3, #2b245c); color: #fff;
+      font: 700 22px 'Space Grotesk'; cursor: pointer;
+    }
+    .split-btn.p2 {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, #1b5b66, #192d46);
+    }
+    .split-btn:active { transform: scale(.96); }
+    .share-challenge {
+      background: linear-gradient(120deg, #27224d, #192944);
+      border: 1px solid #4d5c94; border-radius: 15px; padding: 14px;
+      text-align: center; margin-bottom: 14px;
+    }
+    .share-challenge strong {
+      display: block; font: 700 26px 'Space Grotesk'; letter-spacing: 5px;
+      color: #fbbf24; margin: 6px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">B</span><span>BHEY <b>TAP ARENA</b></span></a>
+      <div class="online"><i></i> Siap Dimainkan</div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">PLAY • COMPETE • REPEAT</span>
+            <h1>Siap jadi<br><em>juara?</em></h1>
+            <p>Uji kecepatan jarimu dalam 15 detik, kalahkan Boss SayNo, atau duel langsung 1 HP bareng teman!</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orb">🏆</div><span class="spark s1">✦</span><span class="spark s2">✦</span></div>
+        </div>
+
+        <section class="panel profile-panel">
+          <div class="avatar">🎮</div>
+          <div class="profile-info">
+            <label for="playerName">NAMA PEMAIN</label>
+            <input id="playerName" maxlength="18" value="Player" autocomplete="nickname">
+          </div>
+          <button id="saveName" class="small-button">Simpan</button>
+        </section>
+
+        <!-- Statistik & Booster Cuan -->
+        <div class="stats-bar">
+          <div class="stat-card">
+            <div><small>REKOR TERBAIK</small><strong id="bestScoreVal">0 tap</strong></div>
+            <span>🏅</span>
+          </div>
+          <div class="stat-card">
+            <div><small>BOOSTER 2X TAP</small><strong id="boosterCount">1x</strong></div>
+            <span>⚡</span>
+          </div>
+        </div>
+
+        <div class="booster-panel">
+          <div>
+            <div class="eyebrow">POWER-UP ARENA</div>
+            <div style="font-size:12px; color:#d8def8; margin-top:2px;">1 ketukan jadi <b>+2 skor</b> untuk 1 ronde!</div>
+          </div>
+          <div class="booster-actions">
+            <button id="useBoosterToggle" class="btn-boost-toggle">Pakai Booster: OFF</button>
+            <button id="claimBoosterBtn" class="btn-gold">⚡ +2 Booster (Iklan)</button>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">PILIH LAWAN BOT</span><h2>Level Arena</h2></div><span class="pill">Solo AI</span></div>
+        <div class="diff-row" id="diffGroup">
+          <button class="diff-pill active" data-diff="easy">🙂 Santai (~45)</button>
+          <button class="diff-pill" data-diff="medium">🔥 Pro (~80)</button>
+          <button class="diff-pill" data-diff="boss">👑 Boss SayNo (~120)</button>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">PILIH MODE</span><h2>Mulai Bermain</h2></div><span class="pill green">15 detik</span></div>
+        <div class="mode-grid">
+          <button id="quickMatch" class="mode-card featured">
+            <span class="mode-icon">⚡</span><span class="mode-title">Quick Match</span><span class="mode-desc">Lawan Bot AI sesuai level</span><span class="mode-arrow">→</span>
+          </button>
+          <button id="createRoom" class="mode-card">
+            <span class="mode-icon">👥</span><span class="mode-title">Duel 1 Layar</span><span class="mode-desc">Adu cepat 2 orang di 1 HP</span><span class="mode-arrow">→</span>
+          </button>
+        </div>
+
+        <section class="panel join-panel">
+          <div><span class="eyebrow">PUNYA KODE TANTANGAN TEMAN?</span><h3>Tantang Rekor Teman</h3><p>Masukkan kode 5 karakter dari temanmu dan kalahkan skornya!</p></div>
+          <div class="join-controls"><input id="roomCode" maxlength="5" placeholder="KODE" aria-label="Kode tantangan"><button id="joinRoom" class="primary-button">Tantang</button></div>
+        </section>
+
+        <p class="footnote">BHEY Tap Arena v1.0 • Skor & Booster hanya untuk keseruan permainan, bukan uang tunai.</p>
+      </section>
+
+      <section id="gameView" class="view">
+        <div class="game-top">
+          <span class="eyebrow" id="arenaModeLabel">TAP CHALLENGE</span>
+          <span id="timer" class="timer">15</span>
+        </div>
+        <div class="arena-score">
+          <div><span id="gameMyName">Kamu</span><strong id="myScore">0</strong></div>
+          <span class="vs">VS</span>
+          <div><span id="gameOpponentName">Lawan</span><strong id="opponentScore">0</strong></div>
+        </div>
+
+        <!-- Arena 1 Pemain (vs Bot / Tantangan) -->
+        <div id="singleArena" class="tap-area">
+          <div class="tap-instruction" id="tapInstruction">TAP SECEPAT MUNGKIN!</div>
+          <button id="tapButton" class="tap-button"><span>👆</span><b>TAP!</b></button>
+          <p id="tapHint">Ketuk tombol di atas secepat mungkin!</p>
+        </div>
+
+        <!-- Arena 2 Pemain (Duel 1 Layar HP) -->
+        <div id="splitArena" class="split-arena">
+          <button id="p1TapBtn" class="split-btn">🟣 PEMAIN 1 — TAP!</button>
+          <button id="p2TapBtn" class="split-btn p2">🔵 PEMAIN 2 — TAP!</button>
+        </div>
+      </section>
+
+      <section id="resultView" class="view">
+        <div class="result-hero"><div class="result-cup" id="resultCup">🏆</div><span class="eyebrow">PERTANDINGAN SELESAI</span><h1 id="resultTitle">Hasil pertandingan</h1><p id="resultSubtitle">Kerja bagus!</p></div>
+        <div id="resultRows" class="result-rows"></div>
+
+        <div id="challengeShareBox" class="share-challenge" style="display:none;">
+          <span class="eyebrow">KODE TANTANGAN SKORMU</span>
+          <strong id="myChallengeCode">-----</strong>
+          <button id="copyChallengeBtn" class="small-button">📋 Salin Kode & Kirim ke Teman</button>
+        </div>
+
+        <button id="playAgain" class="primary-button wide">Main lagi</button>
+        <button id="homeButton" class="ghost-button wide">Kembali ke beranda</button>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
