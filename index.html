@@ -201,5 +201,178 @@
   </div>
 
   <script src="app.js"></script>
+
+  <!-- === MULAI BHEY SMART PROMO BANNER === -->
+<style>
+  #bhey-promo-bar {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 20px);
+    max-width: 420px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    z-index: 9990;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #bhey-promo-bar * { box-sizing: border-box; }
+  /* Efek kilau cahaya bergerak */
+  #bhey-promo-bar::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -120%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transform: skewX(-20deg);
+    animation: bheyShine 4.5s infinite;
+    pointer-events: none;
+  }
+  @keyframes bheyShine {
+    0%, 65% { left: -120%; }
+    100% { left: 160%; }
+  }
+  #bhey-promo-bar.bhey-hidden { display: none !important; }
+  .bhey-p-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    animation: bheyBounce 2s infinite;
+  }
+  @keyframes bheyBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  .bhey-p-body {
+    flex: 1;
+    min-width: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .bhey-p-body.fade { opacity: 0; transform: translateY(4px); }
+  .bhey-p-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    background: #f59e0b;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+  }
+  .bhey-p-title {
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bhey-p-desc {
+    color: #cbd5e1;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bhey-p-cta {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+  }
+  .bhey-p-close {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #cbd5e1;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+</style>
+
+<div id="bhey-promo-bar" role="region" aria-label="Promo BHEY Studio">
+  <div id="bhey-p-icon" class="bhey-p-icon">🤖</div>
+  <div id="bhey-p-body" class="bhey-p-body">
+    <span class="bhey-p-tag">BHEY STUDIO</span>
+    <div id="bhey-p-title" class="bhey-p-title">Memuat...</div>
+    <div id="bhey-p-desc" class="bhey-p-desc">...</div>
+  </div>
+  <a id="bhey-p-cta" class="bhey-p-cta" href="#" target="_blank" rel="noopener noreferrer">BUKA ➔</a>
+  <button id="bhey-p-close" class="bhey-p-close" title="Tutup">×</button>
+</div>
+
+<script>
+(() => {
+  const SLIDES = [
+    { match: 'bhey-ai-demo', icon: '🤖', title: 'BHEY-AI v2.1 (Gratis!)', desc: 'Bikin gambar Flux, Stiker GIF & Chat AI', url: 'https://vitvicstudio-creator.github.io/bhey-ai-demo/' },
+    { match: 'bhey-snake', icon: '🐍', title: 'Cyber Snake Arcade', desc: 'Ular neon retro 20x20, seru & ringan!', url: 'https://vitvicstudio-creator.github.io/bhey-snake/' },
+    { match: 'bhey-tap-arena', icon: '⚡', title: 'BHEY Tap Arena', desc: 'Adu cepat 15 detik vs Boss SayNo!', url: 'https://vitvicstudio-creator.github.io/bhey-tap-arena/' },
+    { match: 'bhey-tap-chill', icon: '🫧', title: 'BHEY Tap & Chill', desc: 'Pecah gelembung santai + Mode Banjir Emas', url: 'https://vitvicstudio-creator.github.io/bhey-tap-chill/' },
+    { match: 'bhey-web-studio', icon: '💻', title: 'Jasa Web BHEY Studio', desc: 'Website bisnis keren tanpa biaya server bulanan!', url: 'https://vitvicstudio-creator.github.io/bhey-web-studio/' },
+    { match: 'BotNoSay_bot', icon: '✈️', title: 'Bot Telegram @BotNoSay_bot', desc: 'Info cuaca, kurs, AI & mini game langsung!', url: 'https://t.me/BotNoSay_bot' }
+  ];
+
+  const bar = document.getElementById('bhey-promo-bar');
+  const body = document.getElementById('bhey-p-body');
+  const elIcon = document.getElementById('bhey-p-icon');
+  const elTitle = document.getElementById('bhey-p-title');
+  const elDesc = document.getElementById('bhey-p-desc');
+  const elCta = document.getElementById('bhey-p-cta');
+  const btnClose = document.getElementById('bhey-p-close');
+
+  // Filter otomatis biar tidak promosiin halaman yang sedang dibuka
+  const curUrl = window.location.href;
+  const list = SLIDES.filter(s => !curUrl.includes(s.match));
+  const pool = list.length ? list : SLIDES;
+  let idx = Math.floor(Math.random() * pool.length);
+
+  function renderSlide(animate = true) {
+    const item = pool[idx];
+    if (animate) body.classList.add('fade');
+    setTimeout(() => {
+      elIcon.textContent = item.icon;
+      elTitle.textContent = item.title;
+      elDesc.textContent = item.desc;
+      elCta.href = item.url;
+      body.classList.remove('fade');
+    }, animate ? 220 : 0);
+  }
+
+  renderSlide(false);
+  let timer = setInterval(() => {
+    idx = (idx + 1) % pool.length;
+    renderSlide(true);
+  }, 4500); // Ganti slide tiap 4.5 detik
+
+  btnClose.addEventListener('click', () => {
+    clearInterval(timer);
+    bar.classList.add('bhey-hidden');
+  });
+
+  // Kontrol khusus untuk integrasi AdMob di PoinKita
+  window.BheyBanner = {
+    hide: () => bar.classList.add('bhey-hidden'),
+    show: () => bar.classList.remove('bhey-hidden')
+  };
+})();
+</script>
+<!-- === AKHIR BHEY SMART PROMO BANNER === -->
 </body>
 </html>
